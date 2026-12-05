@@ -1,0 +1,2 @@
+# Agric
+Agricultural assistance app
