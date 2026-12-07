@@ -1,0 +1,233 @@
+import 'package:flutter/material.dart';
+
+void main() => runApp(const AgriManApp());
+
+class AgriManApp extends StatefulWidget {
+  const AgriManApp({super.key});
+
+  @override
+  State<AgriManApp> createState() => _AgriManAppState();
+}
+
+class _AgriManAppState extends State<AgriManApp> {
+  bool french = false;
+  int tab = 0;
+
+  String tr(String en, String fr) => french ? fr : en;
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'AGRIMAN',
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF247A43),
+          brightness: Brightness.light,
+        ),
+        useMaterial3: true,
+        scaffoldBackgroundColor: const Color(0xFFF5F8F5),
+      ),
+      home: Builder(builder: (context) {
+        final pages = [
+          DashboardPage(tr: tr, onLanguage: () => setState(() => french = !french)),
+          ModulesPage(tr: tr),
+          AssistantPage(tr: tr),
+          ProfilePage(tr: tr, french: french, onLanguage: () => setState(() => french = !french)),
+        ];
+        return Scaffold(
+          body: SafeArea(child: pages[tab]),
+          bottomNavigationBar: NavigationBar(
+            selectedIndex: tab,
+            onDestinationSelected: (value) => setState(() => tab = value),
+            destinations: [
+              NavigationDestination(icon: const Icon(Icons.dashboard_outlined), selectedIcon: const Icon(Icons.dashboard), label: tr('Home', 'Accueil')),
+              NavigationDestination(icon: const Icon(Icons.agriculture_outlined), selectedIcon: const Icon(Icons.agriculture), label: tr('Farm', 'Ferme')),
+              NavigationDestination(icon: const Icon(Icons.auto_awesome_outlined), selectedIcon: const Icon(Icons.auto_awesome), label: tr('AI Help', 'Aide IA')),
+              NavigationDestination(icon: const Icon(Icons.person_outline), selectedIcon: const Icon(Icons.person), label: tr('Profile', 'Profil')),
+            ],
+          ),
+        );
+      }),
+    );
+  }
+}
+
+typedef Translator = String Function(String, String);
+
+class DashboardPage extends StatelessWidget {
+  final Translator tr;
+  final VoidCallback onLanguage;
+  const DashboardPage({super.key, required this.tr, required this.onLanguage});
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.all(20),
+      children: [
+        Row(children: [
+          Container(
+            width: 48, height: 48,
+            decoration: BoxDecoration(color: const Color(0xFF247A43), borderRadius: BorderRadius.circular(14)),
+            child: const Icon(Icons.eco, color: Colors.white, size: 30),
+          ),
+          const SizedBox(width: 12),
+          const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('AGRIMAN', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: 1)),
+            Text('Agriculture made smarter', style: TextStyle(color: Colors.black54)),
+          ])),
+          IconButton(tooltip: tr('Switch language', 'Changer de langue'), onPressed: onLanguage, icon: const Icon(Icons.translate)),
+        ]),
+        const SizedBox(height: 26),
+        Text(tr('Welcome to AGRIMAN', 'Bienvenue sur AGRIMAN'), style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold)),
+        const SizedBox(height: 6),
+        Text(tr('Your companion for better farm decisions.', 'Votre compagnon pour de meilleures décisions agricoles.'), style: const TextStyle(color: Colors.black54)),
+        const SizedBox(height: 20),
+        Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(colors: [Color(0xFF176B39), Color(0xFF39A45B)]),
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Row(children: [
+            const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('BMB', style: TextStyle(color: Colors.white70, fontWeight: FontWeight.w600)),
+              SizedBox(height: 6),
+              Text('Grow more. Manage better.', style: TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.bold)),
+            ])),
+            const Icon(Icons.agriculture, color: Colors.white, size: 54),
+          ]),
+        ),
+        const SizedBox(height: 22),
+        Text(tr('Agriculture sectors', 'Secteurs agricoles'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+        const SizedBox(height: 12),
+        GridView.count(
+          crossAxisCount: 2, shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
+          mainAxisSpacing: 12, crossAxisSpacing: 12, childAspectRatio: 1.35,
+          children: [
+            SectorCard(icon: Icons.grass, title: tr('Crop production', 'Production végétale'), subtitle: tr('Crops & fields', 'Cultures et champs')),
+            SectorCard(icon: Icons.pets, title: tr('Livestock', 'Élevage'), subtitle: tr('Animal management', 'Gestion des animaux')),
+            SectorCard(icon: Icons.egg_alt, title: tr('Poultry', 'Aviculture'), subtitle: tr('Birds & production', 'Volailles et production')),
+            SectorCard(icon: Icons.water, title: tr('Aquaculture', 'Aquaculture'), subtitle: tr('Fish & ponds', 'Poissons et étangs')),
+          ],
+        ),
+        const SizedBox(height: 18),
+        Text(tr('Quick tools', 'Outils rapides'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+        const SizedBox(height: 10),
+        const InfoTile(icon: Icons.calculate_outlined, title: 'Farm calculations', subtitle: 'Feed conversion, stocking density, area and yield'),
+        const InfoTile(icon: Icons.menu_book_outlined, title: 'Learning centre', subtitle: 'Practical agricultural guides and lessons'),
+      ],
+    );
+  }
+}
+
+class SectorCard extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  const SectorCard({super.key, required this.icon, required this.title, required this.subtitle});
+  @override
+  Widget build(BuildContext context) => Card(
+    elevation: 0, color: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    child: Padding(padding: const EdgeInsets.all(14), child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
+      Icon(icon, color: const Color(0xFF247A43), size: 29), const SizedBox(height: 8),
+      Text(title, style: const TextStyle(fontWeight: FontWeight.bold)), const SizedBox(height: 3),
+      Text(subtitle, style: const TextStyle(color: Colors.black54, fontSize: 12)),
+    ])),
+  );
+}
+
+class InfoTile extends StatelessWidget {
+  final IconData icon; final String title; final String subtitle;
+  const InfoTile({super.key, required this.icon, required this.title, required this.subtitle});
+  @override
+  Widget build(BuildContext context) => Card(
+    elevation: 0, color: Colors.white,
+    child: ListTile(leading: Icon(icon, color: const Color(0xFF247A43)), title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)), subtitle: Text(subtitle)),
+  );
+}
+
+class ModulesPage extends StatelessWidget {
+  final Translator tr;
+  const ModulesPage({super.key, required this.tr});
+  @override
+  Widget build(BuildContext context) {
+    final modules = [
+      (Icons.home_work_outlined, 'Farm & field management', 'Manage farms, fields, ponds and production units'),
+      (Icons.inventory_2_outlined, 'Stock & inventory', 'Track seeds, feed, medicines and farm inputs'),
+      (Icons.restaurant_outlined, 'Feeding records', 'Plan rations and record feed use'),
+      (Icons.monitor_heart_outlined, 'Health & disease', 'Record symptoms and review prevention guidance'),
+      (Icons.trending_up, 'Growth & production', 'Monitor weights, yields and performance'),
+      (Icons.scale_outlined, 'Harvest & sales', 'Record harvests, sales and customers'),
+      (Icons.account_balance_wallet_outlined, 'Farm finances', 'Track expenses, income and profit'),
+      (Icons.assessment_outlined, 'Reports', 'Review farm activity and performance'),
+      (Icons.storefront_outlined, 'Marketplace', 'Discover agricultural products and services'),
+      (Icons.school_outlined, 'Learning centre', 'Build practical agricultural knowledge'),
+    ];
+    return ListView(padding: const EdgeInsets.all(20), children: [
+      Text(tr('Farm management', 'Gestion de la ferme'), style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold)),
+      const SizedBox(height: 6),
+      Text(tr('Choose a tool to manage your agricultural activities.', 'Choisissez un outil pour gérer vos activités agricoles.')),
+      const SizedBox(height: 14),
+      for (final m in modules)
+        Card(elevation: 0, color: Colors.white, child: ListTile(
+          leading: CircleAvatar(backgroundColor: const Color(0xFFE5F2E9), child: Icon(m.$1, color: const Color(0xFF247A43))),
+          title: Text(m.$2, style: const TextStyle(fontWeight: FontWeight.w600)),
+          subtitle: Text(m.$3),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${m.$2}: ${tr('Module setup is coming in the next development milestone.', 'La configuration de ce module arrive dans la prochaine étape.')}'))),
+        )),
+    ]);
+  }
+}
+
+class AssistantPage extends StatefulWidget {
+  final Translator tr;
+  const AssistantPage({super.key, required this.tr});
+  @override
+  State<AssistantPage> createState() => _AssistantPageState();
+}
+class _AssistantPageState extends State<AssistantPage> {
+  final controller = TextEditingController();
+  final messages = <String>[];
+  @override
+  void dispose() { controller.dispose(); super.dispose(); }
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.all(20),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(widget.tr('AGRIMAN AI Assistant', 'Assistant IA AGRIMAN'), style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold)),
+      const SizedBox(height: 8),
+      Text(widget.tr('Ask questions about crops, livestock, poultry or fish farming.', 'Posez des questions sur les cultures, l’élevage, l’aviculture ou la pisciculture.')),
+      const SizedBox(height: 14),
+      Expanded(child: messages.isEmpty
+        ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.auto_awesome, size: 52, color: Colors.green.shade700), const SizedBox(height: 10), Text(widget.tr('Your agricultural questions start here.', 'Vos questions agricoles commencent ici.'))]))
+        : ListView(children: messages.map((m) => Align(alignment: Alignment.centerRight, child: Container(margin: const EdgeInsets.only(bottom: 10), padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: const Color(0xFFE5F2E9), borderRadius: BorderRadius.circular(14)), child: Text(m)))).toList())),
+      Text(widget.tr('AI connection will be enabled when the secure backend is configured.', 'La connexion IA sera activée après la configuration du serveur sécurisé.'), style: const TextStyle(fontSize: 12, color: Colors.black54)),
+      const SizedBox(height: 8),
+      Row(children: [
+        Expanded(child: TextField(controller: controller, decoration: InputDecoration(hintText: widget.tr('Ask an agricultural question...', 'Posez une question agricole...'), border: OutlineInputBorder(borderRadius: BorderRadius.circular(14))))),
+        const SizedBox(width: 8),
+        IconButton.filled(onPressed: () { final value = controller.text.trim(); if (value.isNotEmpty) { setState(() { messages.add(value); }); controller.clear(); } }, icon: const Icon(Icons.send)),
+      ]),
+    ]),
+  );
+}
+
+class ProfilePage extends StatelessWidget {
+  final Translator tr; final bool french; final VoidCallback onLanguage;
+  const ProfilePage({super.key, required this.tr, required this.french, required this.onLanguage});
+  @override
+  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(20), children: [
+    Text(tr('Profile & settings', 'Profil et paramètres'), style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold)),
+    const SizedBox(height: 20),
+    const CircleAvatar(radius: 38, backgroundColor: Color(0xFFE5F2E9), child: Icon(Icons.person, size: 42, color: Color(0xFF247A43))),
+    const SizedBox(height: 10),
+    const Center(child: Text('BMB', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold))),
+    const Center(child: Text('AGRIMAN owner / developer', style: TextStyle(color: Colors.black54))),
+    const SizedBox(height: 24),
+    Card(elevation: 0, child: SwitchListTile(value: french, onChanged: (_) => onLanguage(), title: Text(tr('French language', 'Langue française')), subtitle: Text(tr('Switch between English and French', 'Basculer entre anglais et français')))),
+    const Card(elevation: 0, child: ListTile(leading: Icon(Icons.workspace_premium_outlined), title: Text('Free & Premium access'), subtitle: Text('Subscription plans will be connected in a later release.'))),
+    const Card(elevation: 0, child: ListTile(leading: Icon(Icons.info_outline), title: Text('Version 1.0.0 • Development build'), subtitle: Text('Built for BMB'))),
+  ]);
+}
