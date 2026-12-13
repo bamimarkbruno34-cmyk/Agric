@@ -2,10 +2,10 @@
 name: Build AGRIMAN Android APK
 
 on:
-  workflow_dispatch:
   push:
     branches:
       - main
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -14,41 +14,64 @@ jobs:
   build:
     runs-on: ubuntu-latest
 
-      steps:
-        - name: Checkout repository
-          uses: actions/checkout@v4
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-        - name: Set up Flutter
-          uses: subosito/flutter-action@v2
-          with:
-            channel: stable
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
 
-        - name: Extract project ZIP if needed
-          shell: bash
-          run: |
-            if [ ! -f pubspec.yaml ]; then
-              mkdir -p extracted
-              unzip -q AGRIMAN_Flutter_Project.zip -d extracted
-              PROJECT_FILE=$(find extracted -name pubspec.yaml -print -quit)
-              if [ -z "$PROJECT_FILE" ]; then
-                echo "Flutter project not found"
-                exit 1
-              fi
-              cp -a "$(dirname "$PROJECT_FILE")/." .
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Locate Flutter project
+        shell: bash
+        run: |
+          if [ ! -f pubspec.yaml ]; then
+            if [ ! -f AGRIMAN_Flutter_Project.zip ]; then
+              echo "ERROR: Flutter project ZIP not found."
+              exit 1
             fi
 
-        - name: Generate Android files
-          run: flutter create --platforms=android .
+            mkdir -p extracted
+            unzip -q AGRIMAN_Flutter_Project.zip -d extracted
 
-        - name: Install dependencies
-          run: flutter pub get
+            PROJECT_FILE=$(find extracted -name pubspec.yaml -print -quit)
 
-        - name: Build AGRIMAN APK
-          run: flutter build apk --debug
+            if [ -z "$PROJECT_FILE" ]; then
+              echo "ERROR: pubspec.yaml not found in ZIP."
+              exit 1
+            fi
 
-        - name: Upload APK
-          uses: actions/upload-artifact@v4
-          with:
-            name: agriman-debug-apk
-            path: build/app/outputs/flutter-apk/app-debug.apk
-            
+            cp -a "$(dirname "$PROJECT_FILE")/." .
+          fi
+
+      - name: Verify Flutter project
+        run: |
+          test -f pubspec.yaml
+          echo "Flutter project found."
+
+      - name: Generate Android platform files
+        run: |
+          flutter create --platforms=android .
+
+      - name: Install Flutter dependencies
+        run: flutter pub get
+
+      - name: Build AGRIMAN debug APK
+        run: flutter build apk --debug
+
+      - name: Upload AGRIMAN APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: agriman-debug-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
+          
