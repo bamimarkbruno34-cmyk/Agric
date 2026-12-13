@@ -4,7 +4,11 @@ name: Build AGRIMAN Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches:
+      - main
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -12,10 +16,10 @@ jobs:
 
     steps:
       - name: Checkout repository
-  uses: actions/checkout@v4
-  with:
-    ref: main
-    fetch-depth: 0
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
@@ -23,24 +27,26 @@ jobs:
           channel: stable
 
       - name: Extract project ZIP if needed
+        shell: bash
         run: |
           if [ ! -f pubspec.yaml ]; then
+            mkdir -p extracted
             unzip -q AGRIMAN_Flutter_Project.zip -d extracted
-            PROJECT=$(find extracted -name pubspec.yaml -print -quit)
-            if [ -z "$PROJECT" ]; then
-              echo "pubspec.yaml not found"
+            PROJECT_FILE=$(find extracted -name pubspec.yaml -print -quit)
+            if [ -z "$PROJECT_FILE" ]; then
+              echo "Flutter project not found"
               exit 1
             fi
-            cp -a "$(dirname "$PROJECT")/." .
+            cp -a "$(dirname "$PROJECT_FILE")/." .
           fi
 
-      - name: Generate Android platform
+      - name: Generate Android files
         run: flutter create --platforms=android .
 
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Build APK
+      - name: Build AGRIMAN APK
         run: flutter build apk --debug
 
       - name: Upload APK
