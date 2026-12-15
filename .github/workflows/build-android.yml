@@ -30,48 +30,35 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Locate Flutter project
-        shell: bash
+      - name: Install unzip
+        run: sudo apt-get update && sudo apt-get install -y unzip
+
+      - name: Extract AGRIMAN project
         run: |
           if [ ! -f pubspec.yaml ]; then
-            if [ ! -f AGRIMAN_Flutter_Project.zip ]; then
-              echo "ERROR: Flutter project ZIP not found."
-              exit 1
-            fi
-
             mkdir -p extracted
             unzip -q AGRIMAN_Flutter_Project.zip -d extracted
-
             PROJECT_FILE=$(find extracted -name pubspec.yaml -print -quit)
-
             if [ -z "$PROJECT_FILE" ]; then
-              echo "ERROR: pubspec.yaml not found in ZIP."
+              echo "ERROR: Flutter project not found in ZIP"
               exit 1
             fi
-
             cp -a "$(dirname "$PROJECT_FILE")/." .
           fi
 
-      - name: Verify Flutter project
-        run: |
-          test -f pubspec.yaml
-          echo "Flutter project found."
-
-      - name: Generate Android platform files
-        run: |
-          flutter create --platforms=android .
+      - name: Generate Android platform
+        run: flutter create --platforms=android .
 
       - name: Install Flutter dependencies
         run: flutter pub get
 
-      - name: Build AGRIMAN debug APK
-        run: flutter build apk --debug
+      - name: Build AGRIMAN APK
+        run: flutter build apk --release
 
       - name: Upload AGRIMAN APK
         uses: actions/upload-artifact@v4
         with:
-          name: agriman-debug-apk
-          path: build/app/outputs/flutter-apk/app-debug.apk
+          name: AGRIMAN-Android-APK
+          path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
-          retention-days: 7
           
